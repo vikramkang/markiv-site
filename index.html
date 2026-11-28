@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Markiv drafts asbestos surveys, annual re-assessments and other environmental reports from your field sheets and lab certificates, in your own template. For Ontario environmental consultancies.">
+<title>Markiv Consulting Services</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: field-to-report. Night-teal hero with live topographic contours (site maps) and a layered product mock
+   (lab certificate → report table). Light "paper" sections below; hi-vis field yellow as the single accent. */
+:root{
+  --night:#0B2530; --night-2:#103341; --night-line:rgba(160,214,228,.16); --night-ink:#EAF4F6; --night-muted:#A9C3CB;
+  --hivis:#FFC83D; --hivis-ink:#1C1A10; --sky:#7CC4E4;
+  --bg:#F3F6F6; --surface:#FFFFFF; --ink:#102029; --muted:#536770; --line:#DCE5E7; --soft:#E9F0F1;
+  --ok:#1E7B57; --flag:#C2512F;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1B21; --surface:#14252D; --ink:#E5EEF0; --muted:#9DB2B9; --line:#24383F; --soft:#182C34;
+  --ok:#5BC797; --flag:#F08C69; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1B21; --surface:#14252D; --ink:#E5EEF0; --muted:#9DB2B9; --line:#24383F; --soft:#182C34;
+  --ok:#5BC797; --flag:#F08C69; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.08;text-wrap:balance}
+h2{font-size:clamp(1.9rem,3.8vw,3rem);font-weight:800;font-stretch:108%;letter-spacing:-.015em}
+h3{font-size:1.2rem;font-weight:700}
+p{margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--hivis);outline-offset:3px;border-radius:4px}
+.kicker{font-family:var(--mono);font-size:.76rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:inline-flex;align-items:center;gap:10px}
+.kicker::before{content:"";width:18px;height:2px;background:var(--hivis)}
+.lede{color:var(--muted);font-size:1.12rem;max-width:60ch}
+section{padding-block:96px}
+.sec-head{display:grid;gap:16px;max-width:780px;margin-bottom:48px}
+.btn{display:inline-flex;align-items:center;gap:10px;font:600 1rem var(--body);padding:14px 22px;border-radius:999px;border:0;background:var(--hivis);color:var(--hivis-ink);text-decoration:none;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
+.btn:hover{transform:translateY(-1px);box-shadow:0 10px 24px -10px rgba(255,200,61,.7)}
+.btn .arr{transition:transform .15s ease}.btn:hover .arr{transform:translateX(3px)}
+.btn.line{background:transparent;color:var(--night-ink);box-shadow:inset 0 0 0 1.5px rgba(234,244,246,.45)}
+.btn.line:hover{box-shadow:inset 0 0 0 1.5px var(--night-ink)}
+.btn.dark{background:var(--ink);color:var(--bg)}
+
+/* header */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:20;background:var(--night)}
+header.site{position:sticky;top:env(safe-area-inset-top,0px);z-index:15;background:rgba(11,37,48,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--night-line);color:var(--night-ink)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-block:14px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;min-width:0}
+.logo{width:34px;height:34px;flex:none}
+.brand b{font-family:var(--display);font-weight:800;font-stretch:112%;font-size:1.25rem;letter-spacing:.01em}
+.brand small{display:block;font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;color:var(--night-muted);text-transform:uppercase;line-height:1.2}
+.nav-links{display:flex;align-items:center;gap:26px}
+.nav-links a{text-decoration:none;font-size:.94rem;color:var(--night-muted)}
+.nav-links a:hover{color:var(--night-ink)}
+.nav-links .btn{padding:10px 18px;font-size:.92rem;color:var(--hivis-ink)}
+@media (max-width:900px){.nav-links a:not(.btn){display:none}}
+@media (max-width:460px){.brand small{display:none}}
+
+/* hero */
+.hero{position:relative;background:var(--night);color:var(--night-ink);padding-block:84px 110px;overflow:hidden;isolation:isolate}
+#topo{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.9}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:160px;background:linear-gradient(transparent,var(--night));z-index:-1}
+.hero-grid{display:grid;grid-template-columns:1fr 1.05fr;gap:56px;align-items:center}
+.hero h1{font-size:clamp(2.5rem,5.6vw,4.6rem);font-weight:850;font-stretch:112%;letter-spacing:-.025em;line-height:1.02}
+.hero h1 em{font-style:normal;color:var(--hivis)}
+.hero .lede{color:var(--night-muted);font-size:1.18rem}
+.hero-copy{display:grid;gap:28px;min-width:0}
+.hero .kicker{color:var(--night-muted)}
+.cta{display:flex;gap:14px;flex-wrap:wrap}
+.hero-points{display:flex;gap:22px;flex-wrap:wrap;font-size:.9rem;color:var(--night-muted)}
+.hero-points span{display:inline-flex;align-items:center;gap:8px}
+.hero-points svg{flex:none}
+@media (max-width:980px){.hero-grid{grid-template-columns:1fr}.hero{padding-block:56px 80px}}
+
+/* product mock */
+.stage{position:relative;min-height:470px;min-width:0}
+.win{position:absolute;background:#FFFFFF;color:#102029;border-radius:12px;box-shadow:0 30px 60px -20px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06);overflow:hidden}
+.win-bar{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#EEF3F4;border-bottom:1px solid #DCE5E7;font-family:var(--mono);font-size:.68rem;color:#536770}
+.win-bar i{width:9px;height:9px;border-radius:50%;background:#C9D5D8;display:inline-block}
+.win-bar .ttl{margin-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lab{left:0;top:10px;width:58%;transform:rotate(-2.2deg)}
+.lab .body{padding:14px 14px 16px;font-family:var(--mono);font-size:.7rem;line-height:1.5}
+.lab .hd{display:flex;justify-content:space-between;color:#536770;margin-bottom:8px;gap:8px}
+.lab table{width:100%;border-collapse:collapse}
+.lab td,.lab th{padding:5px 4px;border-bottom:1px dashed #DCE5E7;text-align:left;white-space:nowrap}
+.lab th{color:#536770;font-weight:500}
+.lab tr.hit td{background:#FFF3CF}
+.scan{position:absolute;left:0;right:0;height:26px;top:72px;background:linear-gradient(rgba(255,200,61,0),rgba(255,200,61,.35),rgba(255,200,61,0));pointer-events:none}
+.report{right:0;top:120px;width:74%;z-index:2}
+.report .body{padding:16px 16px 18px;display:grid;gap:10px}
+.report h4{margin:0;font-family:var(--display);font-size:.95rem;font-weight:700}
+.report table{width:100%;border-collapse:collapse;font-size:.74rem}
+.report th{font-family:var(--mono);font-weight:500;font-size:.64rem;text-transform:uppercase;letter-spacing:.05em;color:#536770;text-align:left;padding:6px;border-bottom:1.5px solid #102029}
+.report td{padding:7px 6px;border-bottom:1px solid #E5ECEE;vertical-align:top}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.66rem;font-weight:600;white-space:nowrap}
+.pill.pos{background:#FBE3DA;color:#9A3A1E}.pill.neg{background:#DDF1E8;color:#1E7B57}
+.src{font-family:var(--mono);font-size:.62rem;color:#2D63A8;border:1px solid #BCD0EA;border-radius:4px;padding:0 4px;white-space:nowrap}
+.chip{position:absolute;z-index:3;display:flex;align-items:center;gap:10px;background:var(--night-2);color:var(--night-ink);border:1px solid var(--night-line);border-radius:12px;padding:10px 14px;font-size:.8rem;box-shadow:0 16px 30px -14px rgba(0,0,0,.6)}
+.chip b{display:block;font-size:.86rem}
+.chip small{color:var(--night-muted)}
+.chip .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.c1{left:-6px;bottom:-22px}.c1 .dot{background:#5BC797;box-shadow:0 0 0 4px rgba(91,199,151,.2)}
+.c2{right:18px;top:40px}.c2 .dot{background:var(--hivis);box-shadow:0 0 0 4px rgba(255,200,61,.2)}
+.flow{position:absolute;left:40%;top:96px;width:120px;height:80px;z-index:1}
+@media (max-width:620px){
+  .stage{min-height:0;display:grid;gap:14px}
+  .win,.chip{position:relative;inset:auto;width:100%;transform:none}
+  .flow{display:none}
+}
+@media (prefers-reduced-motion:no-preference){
+  .scan{animation:scan 3.6s ease-in-out infinite}
+  .report tbody tr{animation:rise .6s ease both}
+  .report tbody tr:nth-child(2){animation-delay:.15s}.report tbody tr:nth-child(3){animation-delay:.3s}.report tbody tr:nth-child(4){animation-delay:.45s}
+  .chip{animation:float 6s ease-in-out infinite}.c2{animation-delay:-3s}
+}
+@keyframes scan{0%,100%{top:56px}50%{top:128px}}
+@keyframes rise{from{opacity:.25;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+/* report-type ticker */
+.ticker{background:var(--night);border-top:1px solid var(--night-line);color:var(--night-muted);overflow:hidden}
+.ticker .row{display:flex;gap:44px;padding-block:18px;white-space:nowrap;font-family:var(--mono);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;width:max-content}
+.ticker span{display:inline-flex;align-items:center;gap:12px}
+.ticker span::before{content:"";width:6px;height:6px;background:var(--hivis);transform:rotate(45deg)}
+@media (prefers-reduced-motion:no-preference){.ticker .row{animation:tick 40s linear infinite}}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* pains */
+.pains{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.pain{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:30px;display:grid;gap:14px;align-content:start;min-width:0;position:relative;overflow:hidden}
+.pain .ico{width:46px;height:46px;border-radius:12px;background:var(--soft);display:grid;place-items:center}
+.pain p{color:var(--muted)}
+.pain .q{font-family:var(--mono);font-size:.78rem;color:var(--ink);border-left:3px solid var(--hivis);padding:6px 10px;background:var(--soft);border-radius:0 6px 6px 0}
+@media (max-width:900px){.pains{grid-template-columns:1fr}}
+
+/* re-assessment */
+.reassess{padding-bottom:40px}
+.re-grid{display:grid;grid-template-columns:1.35fr .9fr;gap:24px;align-items:start}
+.re-card,.re-checks{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px;min-width:0}
+.re-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.mono-sm{font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.tblw{overflow-x:auto}
+.re-table{width:100%;border-collapse:collapse;font-size:.9rem}
+.re-table th{text-align:left;font-family:var(--mono);font-size:.68rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:8px;border-bottom:1.5px solid var(--ink);white-space:nowrap}
+.re-table td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.re-table tr:last-child td{border-bottom:0}
+.chg{display:inline-block;font-size:.76rem;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.chg.up{background:rgba(194,81,47,.14);color:var(--flag)}
+.chg.ok{background:rgba(30,123,87,.14);color:var(--ok)}
+.chg.new{background:rgba(255,200,61,.25);color:var(--ink)}
+.chg.same{background:var(--soft);color:var(--muted)}
+.re-checks h3{font-size:1.05rem;margin-bottom:14px}
+.re-checks ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.re-checks li{display:flex;gap:12px;align-items:flex-start}
+.re-checks small{display:block;color:var(--muted);font-size:.86rem}
+.ck{width:12px;height:12px;border-radius:50%;flex:none;margin-top:6px}
+.ck-flag{background:var(--flag)}.ck-ok{background:var(--ok)}
+@media (max-width:900px){.re-grid{grid-template-columns:1fr}}
+
+/* report types tabs */
+.types{background:var(--surface);border-block:1px solid var(--line)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px}
+.tab{font:600 .95rem var(--body);padding:11px 18px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.panel{display:grid;grid-template-columns:.9fr 1.1fr;gap:28px;align-items:stretch}
+.inputs,.output{border:1px solid var(--line);border-radius:var(--r);padding:26px;min-width:0;background:var(--bg)}
+.inputs h3,.output h3{font-size:1rem;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.inputs ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.inputs li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:8px;font-size:.94rem}
+.inputs li .ft{font-family:var(--mono);font-size:.66rem;padding:2px 6px;border-radius:4px;background:var(--soft);color:var(--muted);flex:none;margin-top:2px}
+.output{background:var(--surface)}
+.doc{border:1px solid var(--line);border-radius:8px;padding:18px;background:var(--bg);font-size:.9rem;display:grid;gap:10px}
+.doc .h{font-family:var(--display);font-weight:700}
+.doc table{width:100%;border-collapse:collapse;font-size:.8rem}
+.doc th{text-align:left;font-family:var(--mono);font-size:.64rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:6px;border-bottom:1.5px solid var(--ink)}
+.doc td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.doc .tbl{overflow-x:auto}
+.flag{font-size:.84rem;padding:10px 12px;border-radius:8px;background:rgba(255,200,61,.18);border:1px solid rgba(255,200,61,.6)}
+.std{margin-top:14px;font-size:.84rem;color:var(--muted)}
+@media (max-width:900px){.panel{grid-template-columns:1fr}}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;position:relative}
+.step{display:grid;gap:14px;align-content:start;min-width:0}
+.step .n{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-family:var(--display);font-weight:800;font-size:1.1rem;position:relative;z-index:1}
+.step p{color:var(--muted)}
+.steps::before{content:"";position:absolute;top:24px;left:24px;right:24px;height:2px;background:repeating-linear-gradient(90deg,var(--line) 0 10px,transparent 10px 18px)}
+@media (max-width:900px){.steps{grid-template-columns:1fr}.steps::before{display:none}}
+
+/* control band */
+.band{background:var(--night);color:var(--night-ink);position:relative;overflow:hidden}
+.band .kicker{color:var(--night-muted)}
+.band .lede{color:var(--night-muted)}
+.guards{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.guard{border:1px solid var(--night-line);border-radius:var(--r);padding:24px;display:grid;gap:10px;align-content:start;background:rgba(255,255,255,.02);min-width:0}
+.guard p{color:var(--night-muted);font-size:.94rem}
+.guard svg{margin-bottom:4px}
+@media (max-width:1000px){.guards{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.guards{grid-template-columns:1fr}}
+
+/* measured */
+.measure{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.m{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px;display:grid;gap:8px;align-content:start;min-width:0}
+.m .v{font-family:var(--display);font-weight:850;font-stretch:110%;font-size:2.4rem;line-height:1;font-variant-numeric:tabular-nums}
+.m .l{font-weight:600}
+.m p{color:var(--muted);font-size:.9rem}
+.note{color:var(--muted);font-size:.86rem;margin-top:16px}
+@media (max-width:900px){.measure{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.measure{grid-template-columns:1fr}}
+
+/* pricing */
+.prices{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:stretch}
+.price{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:30px;display:grid;gap:16px;align-content:start;min-width:0}
+.price.feat{background:var(--night);color:var(--night-ink);border-color:var(--night);box-shadow:0 30px 60px -30px rgba(11,37,48,.6)}
+.price .tag{justify-self:start;font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--muted)}
+.price.feat .tag{background:var(--hivis);color:var(--hivis-ink)}
+.amt{font-family:var(--display);font-weight:850;font-stretch:110%;font-size:2.6rem;line-height:1;font-variant-numeric:tabular-nums}
+.amt small{font-family:var(--body);font-weight:400;font-size:.92rem;color:var(--muted)}
+.price.feat .amt small,.price.feat li{color:var(--night-muted)}
+.price ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:.94rem;color:var(--muted)}
+.price li{display:flex;gap:10px;align-items:flex-start}
+.price li::before{content:"";flex:none;width:16px;height:16px;margin-top:4px;border-radius:50%;background:var(--ok);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat,linear-gradient(#000,#000);-webkit-mask-composite:source-out;mask-composite:exclude}
+.price.feat li::before{background:var(--hivis)}
+@media (max-width:960px){.prices{grid-template-columns:1fr}}
+
+/* about */
+.about{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px;align-items:center}
+.portrait{aspect-ratio:4/5;max-width:100%;border-radius:16px;background:var(--night);position:relative;overflow:hidden;display:grid;place-items:end start;padding:22px;color:var(--night-muted);font-family:var(--mono);font-size:.74rem}
+.portrait canvas{position:absolute;inset:0;width:100%;height:100%}
+.portrait span{position:relative}
+.about-copy{display:grid;gap:18px;min-width:0}
+.about-copy p{color:var(--muted);font-size:1.05rem}
+.creds{display:flex;gap:10px;flex-wrap:wrap}
+.creds span{font-size:.86rem;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+@media (max-width:860px){.about{grid-template-columns:1fr}.portrait{max-width:320px}}
+
+/* faq */
+.faq{display:grid;gap:12px;max-width:860px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 22px}
+summary{cursor:pointer;font-weight:600;font-size:1.02rem;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::after{content:"+";font-family:var(--mono);color:var(--muted)}
+details[open] summary::after{content:"–"}
+details p{color:var(--muted);margin-top:10px}
+
+/* final cta */
+.final{background:var(--night);color:var(--night-ink);position:relative;overflow:hidden;isolation:isolate}
+#topo2{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.7}
+.final-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+.final .lede{color:var(--night-muted)}
+.final form{background:#FFFFFF;color:#102029;border-radius:16px;padding:28px;display:grid;gap:14px;min-width:0;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+.final label{font-size:.86rem;font-weight:600;display:grid;gap:6px}
+.final input,.final select,.final textarea{font:inherit;color:#102029;background:#F3F6F6;border:1px solid #DCE5E7;border-radius:8px;padding:11px 12px;width:100%}
+.contact-lines{display:grid;gap:10px;margin-top:8px;color:var(--night-muted)}
+.contact-lines .mono{font-family:var(--mono);color:var(--night-ink);user-select:all}
+.form-msg{font-size:.88rem;color:#1E7B57}
+@media (max-width:900px){.final-grid{grid-template-columns:1fr}}
+
+footer{background:var(--night);color:var(--night-muted);border-top:1px solid var(--night-line);font-size:.86rem}
+footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-block:26px}
+.preview{font-size:.82rem;background:var(--hivis);color:var(--hivis-ink)}
+.preview .wrap{padding-block:7px}
+</style>
+<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+
+
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="Markiv home">
+      <svg class="logo" viewBox="0 0 34 34" aria-hidden="true"><rect x="1.5" y="1.5" width="31" height="31" rx="8" fill="none" stroke="#EAF4F6" stroke-width="2"/><path d="M8 24V10l9 9 9-9v14" fill="none" stroke="#FFC83D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span><b>MARKIV</b><small>Report automation for environmental consultants</small></span>
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#reports">Reports</a>
+      <a href="#how">How it works</a>
+      <a href="#control">Quality</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#about">About</a>
+      <a class="btn" href="#contact">Book a call <span class="arr">→</span></a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <canvas id="topo" aria-hidden="true"></canvas>
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="kicker">Asbestos surveys &amp; annual re-assessments · Ontario</span>
+        <h1>Field sheets and lab results in. <em>Draft report out.</em></h1>
+        <p class="lede">Markiv drafts your hazardous materials surveys and annual asbestos re-assessments from field sheets, photos and lab certificates, in your own template. Last year's report is compared line by line, so every change is listed for your reviewer to confirm.</p>
+        <div class="cta">
+          <a class="btn" href="#contact">Book a 20-minute call <span class="arr">→</span></a>
+          <a class="btn line" href="#reassess">See a re-assessment</a>
+        </div>
+        <div class="hero-points">
+          <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="#FFC83D" stroke-width="2" stroke-linecap="round"/></svg>Year-over-year change log</span>
+          <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="#FFC83D" stroke-width="2" stroke-linecap="round"/></svg>Lab results never re-typed</span>
+          <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="#FFC83D" stroke-width="2" stroke-linecap="round"/></svg>Your QP signs every report</span>
+        </div>
+      </div>
+
+      <div class="stage" aria-label="Example: a lab certificate becoming a report table">
+        <div class="win lab">
+          <div class="win-bar"><i></i><i></i><i></i><span class="ttl">Lab_Certificate_PLM_2471.pdf</span></div>
+          <div class="body">
+            <div class="hd"><span>BULK ASBESTOS · PLM</span><span>Rec'd 2026-10-14</span></div>
+            <table>
+              <tr><th>Sample</th><th>Material</th><th>Result</th></tr>
+              <tr><td>S-01</td><td>Floor tile 9×9</td><td>3% Chrysotile</td></tr>
+              <tr class="hit"><td>S-02</td><td>Pipe insulation</td><td>40% Chrysotile</td></tr>
+              <tr><td>S-03</td><td>Drywall compound</td><td>None detected</td></tr>
+              <tr><td>S-04</td><td>Ceiling tile</td><td>None detected</td></tr>
+            </table>
+            <div class="scan" aria-hidden="true"></div>
+          </div>
+        </div>
+        <svg class="flow" viewBox="0 0 120 80" aria-hidden="true"><path d="M5 20 C60 10, 70 70, 115 60" fill="none" stroke="#FFC83D" stroke-width="2" stroke-dasharray="5 6"/><path d="M108 54l8 6-9 4" fill="none" stroke="#FFC83D" stroke-width="2" stroke-linecap="round"/></svg>
+        <div class="win report">
+          <div class="win-bar"><i></i><i></i><i></i><span class="ttl">Asbestos_Reassessment_2026_WingB_DRAFT.docx</span></div>
+          <div class="body">
+            <h4>Table 3 · Asbestos-containing materials (2026)</h4>
+            <table>
+              <thead><tr><th>Location</th><th>Material</th><th>Result</th><th>Condition</th><th>Source</th></tr></thead>
+              <tbody>
+                <tr><td>Rm 104</td><td>Floor tile 9×9</td><td><span class="pill pos">ACM 3%</span></td><td>Good</td><td><span class="src">S-01</span></td></tr>
+                <tr><td>Mech. room</td><td>Pipe insulation</td><td><span class="pill pos">ACM 40%</span></td><td>Damaged</td><td><span class="src">S-02</span></td></tr>
+                <tr><td>Corridor B</td><td>Drywall compound</td><td><span class="pill neg">Non-ACM</span></td><td>Good</td><td><span class="src">S-03</span></td></tr>
+                <tr><td>Rm 104–112</td><td>Ceiling tile</td><td><span class="pill neg">Non-ACM</span></td><td>Good</td><td><span class="src">S-04</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="chip c1"><span class="dot"></span><span><b>4 lab results imported</b><small>0 typed by hand</small></span></div>
+        <div class="chip c2"><span class="dot"></span><span><b>Since 2025: 1 change</b><small>Pipe insulation: Good → Damaged</small></span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker" aria-label="Report types supported">
+    <div class="row">
+      <span>Asbestos re-assessments</span><span>Designated substance surveys</span><span>Hazardous materials inventories</span><span>Pre-demolition surveys</span><span>Asbestos management plans</span><span>Phase I ESA</span><span>Indoor air &amp; mould</span>
+      <span>Asbestos re-assessments</span><span>Designated substance surveys</span><span>Hazardous materials inventories</span><span>Pre-demolition surveys</span><span>Asbestos management plans</span><span>Phase I ESA</span><span>Indoor air &amp; mould</span>
+    </div>
+  </div>
+
+  <section aria-labelledby="pain-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker">The problem</span>
+        <h2 id="pain-h">Your best people are typing, not consulting.</h2>
+        <p class="lede">Small consultancies win work on expertise and turnaround. Report assembly quietly eats both.</p>
+      </div>
+      <div class="pains">
+        <article class="pain">
+          <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+          <h3>Lab results typed by hand</h3>
+          <p>Every certificate gets re-keyed into sample tables, room by room. One slipped digit turns a non-ACM into an ACM.</p>
+          <div class="q">Sample S-02 · 40% vs 4%?</div>
+        </article>
+        <article class="pain">
+          <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h7l4 4v12H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 8v13h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+          <h3>Last year's report as the template</h3>
+          <p>Every re-assessment starts from last year's file. Old dates, old conditions and leftover placeholders slip into the issued report.</p>
+          <div class="q">"Re-inspected on x date" (issued as-is)</div>
+        </article>
+        <article class="pain">
+          <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 9v4l3 2M9 2h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+          <h3>Turnaround pressure</h3>
+          <p>Owners want every building re-assessed every year, and contractors want the survey before tender. Experienced report writers take months to hire.</p>
+          <div class="q">40 buildings · due before year-end</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="reassess" id="reassess" aria-labelledby="re-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker">Annual re-assessments</span>
+        <h2 id="re-h">Last year's inventory plus this year's walkthrough. Every change listed.</h2>
+        <p class="lede">Upload last year's report, this year's field sheets and any new lab results. Markiv carries forward what hasn't changed, updates what has, and lists every difference for your reviewer, so nothing old slips through.</p>
+      </div>
+      <div class="re-grid">
+        <div class="re-card">
+          <div class="re-head"><b>Change log · Wing B · 2025 → 2026</b><span class="mono-sm">Sample · synthetic building</span></div>
+          <div class="tblw"><table class="re-table">
+            <thead><tr><th>Location</th><th>Material</th><th>2025</th><th>2026</th><th>Change</th></tr></thead>
+            <tbody>
+              <tr><td>Mech. room</td><td>Pipe insulation (ACM)</td><td>Good</td><td>Damaged</td><td><span class="chg up">Condition worse</span></td></tr>
+              <tr><td>Rm 118</td><td>Floor tile 9×9 (ACM)</td><td>Present</td><td>Removed</td><td><span class="chg ok">Abated · cert. attached</span></td></tr>
+              <tr><td>Rm 121</td><td>Plaster ceiling</td><td>Not sampled</td><td>Non-ACM</td><td><span class="chg new">New sample S-07</span></td></tr>
+              <tr><td>Rm 104</td><td>Floor tile 9×9 (ACM)</td><td>Good</td><td>Good</td><td><span class="chg same">No change</span></td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div class="re-checks">
+          <h3>Checked before your reviewer sees it</h3>
+          <ul>
+            <li><span class="ck ck-flag"></span><div><b>Leftover placeholder</b><small>"Re-inspected on x date" found in §2.1</small></div></li>
+            <li><span class="ck ck-flag"></span><div><b>Sample ID mismatch</b><small>Field sheet says S-06; lab certificate says S-6A</small></div></li>
+            <li><span class="ck ck-flag"></span><div><b>Room not in inventory</b><small>Rm 121 appears in notes but not in last year's room list</small></div></li>
+            <li><span class="ck ck-ok"></span><div><b>Every lab result traced</b><small>7 of 7 results linked to the certificate page</small></div></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="types" id="reports" aria-labelledby="types-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker">Reports we draft</span>
+        <h2 id="types-h">Start with hazardous materials. Add your other reports when you're ready.</h2>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Report types">
+        <button class="tab" role="tab" id="t-dss" aria-selected="true" aria-controls="p-main">Asbestos &amp; DSS</button>
+        <button class="tab" role="tab" id="t-esa" aria-selected="false" aria-controls="p-main">Phase I ESA</button>
+        <button class="tab" role="tab" id="t-iaq" aria-selected="false" aria-controls="p-main">Indoor air &amp; mould</button>
+        <button class="tab" role="tab" id="t-soil" aria-selected="false" aria-controls="p-main">Excess soil &amp; Phase II</button>
+      </div>
+      <div class="panel" id="p-main" role="tabpanel" aria-live="polite">
+        <div class="inputs"><h3>You provide</h3><ul id="in-list"></ul></div>
+        <div class="output"><h3>You get back</h3><div class="doc" id="out-doc"></div><p class="std" id="out-std"></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker">How it works</span>
+        <h2 id="how-h">From site visit to signed report in three steps.</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="n">1</div><h3>Drop in the project folder</h3><p>Field notes, photos, lab certificates, database reports and records, exactly as your team collects them today. Scans and phone photos are fine.</p></div>
+        <div class="step"><div class="n">2</div><h3>Get a draft in your template</h3><p>Tables filled from lab data, sections written from your notes and records, every statement linked to its source, and missing items flagged.</p></div>
+        <div class="step"><div class="n">3</div><h3>Your QP reviews and signs</h3><p>A short review sheet shows what needs a professional decision. Your QP writes the conclusions and signs. Nothing is issued without them.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="control" aria-labelledby="ctl-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker">Quality and control</span>
+        <h2 id="ctl-h">Built for reports a professional has to sign.</h2>
+        <p class="lede">The draft does the assembly. The judgment stays with your QP, and everything can be traced back to where it came from.</p>
+      </div>
+      <div class="guards">
+        <div class="guard">
+          <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3l9 4v7c0 6-4 9.5-9 11-5-1.5-9-5-9-11V7z" fill="none" stroke="#FFC83D" stroke-width="2"/><path d="M10 14l3 3 5-6" fill="none" stroke="#FFC83D" stroke-width="2" stroke-linecap="round"/></svg>
+          <h3>Drafts only</h3><p>Conclusions and recommendations are written by your QP. The system marks where a decision is needed.</p></div>
+        <div class="guard">
+          <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="5" y="5" width="18" height="18" rx="3" fill="none" stroke="#FFC83D" stroke-width="2"/><path d="M9 11h10M9 15h10M9 19h6" stroke="#FFC83D" stroke-width="2" stroke-linecap="round"/></svg>
+          <h3>Numbers copied, never invented</h3><p>Results, concentrations, distances and dates come straight from the lab certificate or record.</p></div>
+        <div class="guard">
+          <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="#FFC83D" stroke-width="2"/><path d="M16 16l7 7" stroke="#FFC83D" stroke-width="2" stroke-linecap="round"/></svg>
+          <h3>Every line traceable</h3><p>Click any statement or table row to see the page it came from. Gaps and conflicts are flagged, never hidden.</p></div>
+        <div class="guard">
+          <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="6" y="12" width="16" height="11" rx="2" fill="none" stroke="#FFC83D" stroke-width="2"/><path d="M10 12V9a4 4 0 018 0v3" fill="none" stroke="#FFC83D" stroke-width="2"/></svg>
+          <h3>Your clients' data stays yours</h3><p>NDA as standard. Files are never used to train AI models, are deleted on request, and storage location is agreed up front.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="m-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker">Measured, not promised</span>
+        <h2 id="m-h">We measure every pilot and show you the numbers.</h2>
+      </div>
+      <div class="measure">
+        <div class="m"><div class="v">100%</div><div class="l">Statements with a source</div><p>Enforced by the system. A sentence without a source is not allowed into the draft.</p></div>
+        <div class="m"><div class="v">≥99%</div><div class="l">Lab and record values correct</div><p>Checked against a hand-keyed reference set for your projects.</p></div>
+        <div class="m"><div class="v">0</div><div class="l">Silent misses</div><p>Anything missing or conflicting appears on the QP review sheet.</p></div>
+        <div class="m"><div class="v">8h+</div><div class="l">Saved per report</div><p>Writer hours before and after, agreed with you at the start.</p></div>
+      </div>
+      <p class="note">Targets for each pilot. Results from our first design partners will be published here.</p>
+    </div>
+  </section>
+
+  <section id="pricing" aria-labelledby="p-h" style="padding-top:24px">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker">Pricing</span>
+        <h2 id="p-h">Start with a pilot. Continue only if it pays off.</h2>
+      </div>
+      <div class="prices">
+        <article class="price feat">
+          <span class="tag">Design-partner pilot</span>
+          <div class="amt">$2,500 <small>CAD one time</small></div>
+          <ul><li>5 reports: 3 past projects, 2 live</li><li>Success measures agreed before we start</li><li>Fully credited to setup if you continue</li></ul>
+          <a class="btn" href="#contact">Apply for a pilot <span class="arr">→</span></a>
+        </article>
+        <article class="price">
+          <span class="tag">Setup</span>
+          <div class="amt">$4,500 <small>CAD one time</small></div>
+          <ul><li>Configured to your templates and standard wording</li><li>Your report types, tables and checklists</li><li>Pilot fee credited in full</li></ul>
+        </article>
+        <article class="price">
+          <span class="tag">Ongoing</span>
+          <div class="amt">from $900 <small>/ month</small></div>
+          <ul><li>Drafting for your monthly report volume</li><li>Monthly accuracy report</li><li>Template updates and support included</li></ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" aria-labelledby="a-h" style="padding-top:24px">
+    <div class="wrap about">
+      <div class="portrait"><canvas id="topo3" aria-hidden="true"></canvas><span>Founder photo (placeholder)</span></div>
+      <div class="about-copy">
+        <span class="kicker">About Markiv</span>
+        <h2 id="a-h">Built by an engineer who has written the reports.</h2>
+        <p>Markiv Consulting Services is an Ontario practice founded by a PhD engineer with years of experience as a Principal Engineer in engineering consulting and technical software.</p>
+        <p>We know how technical reports are produced, reviewed and signed, and we build our systems the same way: traceable inputs, explicit checks, and every exception routed to a person.</p>
+        <div class="creds"><span>PhD, Electrical &amp; Computer Engineering</span><span>Principal Engineer background</span><span>Ontario-based</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="f-h" style="padding-top:24px">
+    <div class="wrap">
+      <div class="sec-head"><span class="kicker">Questions</span><h2 id="f-h">What consultancies ask us first</h2></div>
+      <div class="faq">
+        <details><summary>Does it write our conclusions or recommendations?</summary><p>No. It assembles the factual content, fills tables from lab data and records, and marks where a professional decision is needed. Your QP writes the conclusions and signs.</p></details>
+        <details><summary>Can it handle our annual asbestos re-assessments?</summary><p>Yes, that is where it saves the most time. It starts from last year's report, applies this year's field observations and lab results, and lists every change and leftover placeholder for your reviewer.</p></details>
+        <details><summary>Do we have to change our templates?</summary><p>No. We configure Markiv to your existing Word templates, table layouts and standard wording for each report type.</p></details>
+        <details><summary>Which labs and record providers does it work with?</summary><p>It reads the PDFs and spreadsheets you already receive. During setup we map your usual labs' certificate formats and the database reports you buy.</p></details>
+        <details><summary>We already use report software. Why add this?</summary><p>If your current tools already save the time, keep them, and we'll tell you so on the call. Markiv focuses on drafting in your own templates, linking every line to its source, and measuring accuracy for your firm.</p></details>
+        <details><summary>What do you need for a pilot?</summary><p>Three past projects (redacted is fine), two live ones, and your templates. We agree what success looks like before we start.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="final" id="contact" aria-labelledby="c-h">
+    <canvas id="topo2" aria-hidden="true"></canvas>
+    <div class="wrap final-grid">
+      <div style="display:grid;gap:22px">
+        <span class="kicker">Get started</span>
+        <h2 id="c-h">See one of your re-assessments drafted in 20 minutes.</h2>
+        <p class="lede">Tell us which reports take your team the longest. We'll walk through a sample draft and tell you plainly whether Markiv can help.</p>
+        <div class="contact-lines">
+          <p>Email: <span class="mono">hello@your-domain.ca</span></p>
+          <p>Booking link: <span class="mono">your-booking-link</span></p>
+        </div>
+      </div>
+      <form id="contact-form" novalidate>
+        <label for="f-name">Name<input id="f-name" name="name" autocomplete="name" required></label>
+        <label for="f-firm">Firm<input id="f-firm" name="firm" autocomplete="organization"></label>
+        <label for="f-email">Work email<input id="f-email" name="email" type="email" autocomplete="email" required></label>
+        <label for="f-type">Report that takes the most time
+          <select id="f-type" name="type"><option>Annual asbestos re-assessment</option><option>Asbestos / designated substance survey</option><option>Phase I ESA</option><option>Indoor air / mould</option><option>Excess soil / Phase II</option><option>Other</option></select>
+        </label>
+        <label for="f-vol">Reports per month (all types)
+          <select id="f-vol" name="volume"><option>1 to 4</option><option selected>5 to 9</option><option>10 to 19</option><option>20 or more</option></select>
+        </label>
+        <button class="btn dark" type="submit">Request a call <span class="arr">→</span></button>
+        <p class="form-msg" id="form-msg" hidden>Preview only: this form isn't connected yet. Nothing was sent.</p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><span>© 2026 Markiv Consulting Services · Ontario, Canada</span><span>Sample project data on this page is synthetic.</span></div></footer>
+
+<script>
+(function(){
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* topographic contours: marching squares over a smooth noise field */
+  function noise(x,y,t){
+    return Math.sin(x*1.7+t*.12)*Math.cos(y*1.3-t*.08)+.6*Math.sin(x*.9-y*1.1+1.3)+.35*Math.cos(x*2.3+y*2.1+t*.05);
+  }
+  function topo(id, lines, color, animate){
+    var c=document.getElementById(id); if(!c) return;
+    var ctx=c.getContext("2d"), t=0, raf;
+    function draw(){
+      var dpr=Math.min(window.devicePixelRatio||1,2), w=c.clientWidth, h=c.clientHeight;
+      if(!w||!h) return;
+      if(c.width!==Math.round(w*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}
+      ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
+      var step=Math.max(14,Math.round(w/70)), cols=Math.ceil(w/step)+1, rows=Math.ceil(h/step)+1, sc=3.2/Math.max(w,h);
+      var g=new Float32Array(cols*rows);
+      for(var j=0;j<rows;j++)for(var i=0;i<cols;i++)g[j*cols+i]=noise(i*step*sc*2,j*step*sc*2,t);
+      for(var k=0;k<lines;k++){
+        var lv=-1.6+3.2*k/(lines-1);
+        ctx.strokeStyle=color(k,lines); ctx.lineWidth=(k%4===0)?1.3:.7; ctx.beginPath();
+        for(var j2=0;j2<rows-1;j2++)for(var i2=0;i2<cols-1;i2++){
+          var a=g[j2*cols+i2],b=g[j2*cols+i2+1],d=g[(j2+1)*cols+i2],e=g[(j2+1)*cols+i2+1];
+          var x=i2*step,y=j2*step,p=[];
+          if((a>lv)!==(b>lv))p.push([x+step*(lv-a)/(b-a),y]);
+          if((b>lv)!==(e>lv))p.push([x+step,y+step*(lv-b)/(e-b)]);
+          if((d>lv)!==(e>lv))p.push([x+step*(lv-d)/(e-d),y+step]);
+          if((a>lv)!==(d>lv))p.push([x,y+step*(lv-a)/(d-a)]);
+          if(p.length>=2){ctx.moveTo(p[0][0],p[0][1]);ctx.lineTo(p[1][0],p[1][1]);}
+          if(p.length===4){ctx.moveTo(p[2][0],p[2][1]);ctx.lineTo(p[3][0],p[3][1]);}
+        }
+        ctx.stroke();
+      }
+    }
+    function loop(){t+=.04;draw();raf=requestAnimationFrame(loop);}
+    draw();
+    if(animate&&!reduce){
+      var vis=true;
+      if("IntersectionObserver" in window){new IntersectionObserver(function(en){vis=en[0].isIntersecting; if(vis&&!raf)loop(); else if(!vis&&raf){cancelAnimationFrame(raf);raf=null;}}).observe(c);}
+      else loop();
+    }
+    window.addEventListener("resize",draw);
+  }
+  topo("topo",22,function(k,n){return k%4===0?"rgba(255,200,61,.22)":"rgba(124,196,228,.16)";},true);
+  topo("topo2",16,function(k){return k%4===0?"rgba(255,200,61,.2)":"rgba(124,196,228,.13)";},false);
+  topo("topo3",14,function(k){return k%4===0?"rgba(255,200,61,.35)":"rgba(124,196,228,.22)";},false);
+
+  /* report-type tabs */
+  var data={
+    "t-dss":{
+      inputs:[["PDF","Lab certificates (bulk asbestos PLM, lead paint)"],["JPG","Room and sample photos"],["DOCX","Field survey sheets, room by room"],["PDF","Building drawings or floor plans"]],
+      doc:'<div class="h">Designated Substance Survey · Wing B (draft)</div><div class="tbl"><table><thead><tr><th>Substance</th><th>Location</th><th>Result</th><th>Source</th></tr></thead><tbody><tr><td>Asbestos</td><td>Mech. room pipe insulation</td><td>40% Chrysotile</td><td><span class="src">S-02</span></td></tr><tr><td>Lead</td><td>Rm 104 door frame paint</td><td>0.62% w/w</td><td><span class="src">L-03</span></td></tr><tr><td>Silica</td><td>Concrete block walls</td><td>Presumed present</td><td><span class="src">Field p.4</span></td></tr></tbody></table></div><div class="flag"><b>QP review:</b> damaged ACM in mechanical room. Confirm removal type and precautions.</div>',
+      std:"Room-by-room inventory, sample tables, photo log and summary, drafted for Ontario pre-construction surveys. Your QP sets the recommendations."
+    },
+    "t-esa":{
+      inputs:[["PDF","Database report you already buy"],["PDF","City directories, fire insurance plans, aerials"],["DOCX","Site visit notes and photo captions"],["EML","Regulatory and municipal responses"]],
+      doc:'<div class="h">Phase I ESA · Records review (draft)</div><p>A retail fuel outlet operated on the property from at least 1968 to 1994 <span class="src">E04</span> <span class="src">E07</span>. Two underground storage tanks were reported removed in 1995 <span class="src">E09</span>. A dry cleaner was listed 140 m north-east from 1981 to 2003 <span class="src">E12</span>.</p><div class="flag"><b>Gap:</b> 1985 aerial photograph not in the project folder.</div>',
+      std:"Structured to CSA Z768-01 and configurable for O.Reg. 153/04 Phase One work. Your QP writes the findings and conclusions."
+    },
+    "t-iaq":{
+      inputs:[["CSV","Instrument logs (CO₂, temperature, RH, particulates)"],["PDF","Lab results for air and surface samples"],["DOCX","Occupant complaints and walkthrough notes"],["JPG","Moisture and damage photos"]],
+      doc:'<div class="h">Indoor Air Quality Assessment · Floor 3 (draft)</div><div class="tbl"><table><thead><tr><th>Area</th><th>CO₂ peak</th><th>RH</th><th>Note</th></tr></thead><tbody><tr><td>Open office 3A</td><td>1,180 ppm</td><td>28%</td><td>Above outdoor + 700</td></tr><tr><td>Boardroom</td><td>1,420 ppm</td><td>31%</td><td>Occupied 14:00–16:00</td></tr><tr><td>Room 312</td><td>690 ppm</td><td>52%</td><td>Visible staining, see photo 7</td></tr></tbody></table></div><div class="flag"><b>QP review:</b> staining in Room 312. Confirm whether a mould assessment is recommended.</div>',
+      std:"Logger data summarized into tables and charts, compared with the guidelines you choose, with observations linked to photos."
+    },
+    "t-soil":{
+      inputs:[["XLSX","Lab analytical results (EDD or spreadsheets)"],["PDF","Borehole logs and field sheets"],["DOCX","Sampling plan and site notes"],["PDF","Applicable standards tables you use"]],
+      doc:'<div class="h">Soil analytical summary · Table 5 (draft)</div><div class="tbl"><table><thead><tr><th>Sample</th><th>Parameter</th><th>Result</th><th>Standard</th></tr></thead><tbody><tr><td>BH3-SS2</td><td>PHC F2</td><td>310 µg/g</td><td><span class="pill pos">Exceeds</span></td></tr><tr><td>BH3-SS2</td><td>Lead</td><td>48 µg/g</td><td><span class="pill neg">Meets</span></td></tr><tr><td>BH5-SS1</td><td>Benzene</td><td>&lt;0.02 µg/g</td><td><span class="pill neg">Meets</span></td></tr></tbody></table></div><div class="flag"><b>QP review:</b> confirm the standards table applied to this site before issue.</div>',
+      std:"Lab data compared automatically against the standards table your QP selects, with exceedances highlighted and every value traced to the lab file."
+    }
+  };
+  var tabs=document.querySelectorAll(".tab"), inList=document.getElementById("in-list"), outDoc=document.getElementById("out-doc"), outStd=document.getElementById("out-std");
+  function show(id){
+    var d=data[id]; if(!d) return;
+    tabs.forEach(function(t){t.setAttribute("aria-selected",t.id===id?"true":"false");});
+    inList.innerHTML=d.inputs.map(function(r){return '<li><span class="ft">'+r[0]+'</span><span>'+r[1]+'</span></li>';}).join("");
+    outDoc.innerHTML=d.doc; outStd.textContent=d.std;
+  }
+  tabs.forEach(function(t){t.addEventListener("click",function(){show(t.id);});});
+  show("t-dss");
+
+  document.getElementById("contact-form").addEventListener("submit",function(e){e.preventDefault();document.getElementById("form-msg").hidden=false;});
+})();
+</script>
+</body>
+</html>
